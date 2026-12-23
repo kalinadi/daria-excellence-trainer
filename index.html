@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>מסע החשיבה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="rooms.css">
+<link rel="stylesheet" href="rooms.css?v=3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Varela+Round&display=swap">
 <style>
 html{-webkit-text-size-adjust:100%}
@@ -380,6 +380,7 @@ function migrate(s){
   if(!Array.isArray(s.map.stars))s.map.stars=[];
   // v3: the old steps settled at ~50-57% right answers, so stored levels are too high. Lower them by recent accuracy, once.
   if(s.v<3){
+    s.before3={d:dkey(),lvl:Object.fromEntries(Object.entries(s.skills).map(([k,x])=>[k,x.lvl])),settings:{...s.settings}};   // kept so the change can be undone
     for(const k in s.skills){const x=s.skills[k],h=x.h||[];if(h.length<5)continue;const a=h.reduce((p,c)=>p+c,0)/h.length;x.lvl=clamp(x.lvl-(a<.6?2:a<.75?1.2:a<.85?.5:0),1,5)}
     if(s.settings.testDate&&s.settings.testDate<dkey()){s.settings.testDate='';s.settings.focus='B'}
     if(s.settings.minutes>15)s.settings.minutes=15;
@@ -1575,8 +1576,8 @@ window.__selftest=function(){
 };
 
 </script>
-<script src="stage-b.js"></script>
-<script src="rooms.js"></script>
+<script src="stage-b.js?v=3"></script>
+<script src="rooms.js?v=3"></script>
 <script>
 /* ============ start ============ */
 if(CLOUD&&!localMode()){
