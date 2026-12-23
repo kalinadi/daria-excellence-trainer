@@ -14,11 +14,11 @@ with sync_playwright() as p:
       SENT.forEach(x=>{[x[1],...x[2]].forEach(w=>{let i=0;add(x[0].replace(/_/g,()=>w[i++]||''))});add(x[4])});
       ANPAIR.forEach(x=>{[x[0],x[1],...x[2]].forEach(w=>add(w.join(', ')));add(x[4])});
       for(const k of ['numshape','dial','wordprob2','sentence','anpair'])for(let L=1;L<=5;L++)for(let r=0;r<150;r++){const q=GEN[k](L);[q.prompt,q.lead,q.explain,q.raw.text].forEach(add)}
-      ROOMS.forEach(r=>[r.intro,...r.steps,...r.bad,r.end].forEach(add));Object.values(HOW).forEach(add);
+      ROOMS.forEach(r=>[r.intro,...r.mid,...r.bad,r.end].forEach(add));Object.values(OOPS).flat().forEach(add);for(const k of ['key','card','order'])for(const n of [3,4,5]){R={objs:Array(n).fill(0),lock:makeLock(k,[1,2,3,4,5].slice(0,n))};[needLine(),readyLine(),leftLine(1),leftLine(2),R.lock.ask,...(R.lock.clues||[])].forEach(add)}for(let i=0;i<60;i++)makeLock('key',[1,2,3,4,5]).clues.forEach(add);R=null;Object.values(HOW).forEach(add);
       for(const k of ['order','sort','sums'])for(let i=0;i<20;i++)add(makeLock(k,[1,2,3,4]).ask);
       return [...S]}""")
     nik=pg.evaluate("NIK");src=open(ROOT+'/rooms.js',encoding='utf8').read();b.close()
-for m in re.findall(r"react\(pick\(\[(.*?)\]\)",src)+re.findall(r'<p class="ask">([^<$]+)</p>',src)+re.findall(r"talk\('([^']+)'",src)+["מצאת מפתח אדום עם המספר 7","לוקחים את המפתח","נעול! חסרים עוד 7 מפתחות","נעול! חסרים עוד מפתח אחד","עוד ניסיון, את יכולה!"]:texts.append(m.replace("'"," "))
+for m in re.findall(r"react\(pick\(\[(.*?)\]\)",src)+re.findall(r'<p class="ask">([^<$]+)</p>',src)+re.findall(r"talk\('([^']+)'",src)+["מצאת מפתח אדום","מצאת חתיכה מהכרטיס","מצאת ספרה מהקוד: 7, בצבע כחול","לוקחים!","הקוד! מהר!","לאט, אבל מהר!","מי קרע את הכרטיס? לא אני!","שלם! עכשיו להעביר בקורא!","הכרטיס מוכן!","מעבירים את הכרטיס ימינה","כמעט! עד הסוף!","עוד ניסיון, את יכולה!"]:texts.append(m.replace("'"," "))
 votes=defaultdict(Counter)
 def ask(t):
     r=urllib.request.Request('https://nakdan-u1-0.loadbalancer.dicta.org.il/api',data=json.dumps({'task':'nakdan','data':t,'genre':'modern'}).encode(),headers={'Content-Type':'application/json'})

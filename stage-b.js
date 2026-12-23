@@ -114,9 +114,21 @@ GEN.numshape=L=>{
 const genWord=GEN.wordprob;
 GEN.wordprob2=L=>{
   let text,ans,dis,ex,sub;const [P]=namesWithChild(1),nm=P[0],f=P[1]!=='m';
-  if(L<=3){const b=rnd(2,5),a=rnd(3,8);sub='groups';const it=pick([['כדורי גלידה','כדורים','ילדים','אכל'],['עוגיות','עוגיות','ילדים','אכל'],['בלונים','בלונים','ילדים','קיבל']]);
+  // every level mixes operations; the last two kinds are not repeated
+  const kinds={1:['times','twostep','groups'],2:['times','twostep','groups','more'],3:['times','share','groups','more','twostep'],4:['twomul','change','times','share'],5:['twomul','twomul','change','share']}[L]||['times'];
+  const last=(state.seen.wpKinds=state.seen.wpKinds||[]),free=kinds.filter(k=>!last.includes(k)),kind=pick(free.length?free:kinds);
+  last.push(kind);if(last.length>2)last.shift();
+  if(kind==='times'){const a=rnd(2,L<2?4:L<4?6:9),b=rnd(2,L<2?5:L<4?6:8);sub='times';const it=pick([['סלים','סל','תפוחים'],['צנצנות','צנצנת','עוגיות'],['שקיות','שקית','גולות'],['קופסאות','קופסה','צבעים']]);
+    text=`בחדר יש ${a} ${it[0]}. בכל ${it[1]} יש ${b} ${it[2]}. כמה ${it[2]} יש ביחד?`;ans=a*b;dis=[a+b,a*b+b,a*b-a,a*b+1];ex=`${a} פעמים ${b} שווה ${ans}.`}
+  else if(kind==='share'){const a=rnd(2,L<4?5:8),b=rnd(2,L<4?6:9);sub='share';const it=pick(['סוכריות','מדבקות','בלונים']);
+    text=`${nm} ${f?'חילקה':'חילק'} ${a*b} ${it} שווה בשווה בין ${a} ילדים. כמה ${it} קיבל כל ילד?`;ans=b;dis=[a*b-a,b+1,b-1,a*b+a];ex=`${a} פעמים ${b} שווה ${a*b}, ולכן כל ילד קיבל ${b}.`}
+  else if(kind==='twostep'){const a=rnd(L<2?6:12,L<2?12:30),b=rnd(2,5),c=rnd(2,L<2?5:9);sub='twostep';
+    text=`בצנצנת היו ${a} עוגיות. פוצי אכל ${b}, ואחר כך הוסיפו עוד ${c}. כמה עוגיות יש עכשיו בצנצנת?`;ans=a-b+c;dis=[a-b,a+b+c,a+c,ans+1];ex=`${a} פחות ${b} שווה ${a-b}. ועוד ${c} שווה ${ans}.`}
+  else if(kind==='more'){const a=rnd(6,18),d=rnd(3,9);sub='compare2';
+    text=`במדף אחד יש ${a} ספרים. במדף השני יש ${d} ספרים יותר. כמה ספרים יש בשני המדפים ביחד?`;ans=2*a+d;dis=[a+d,2*a,ans+1,2*a+2*d];ex=`במדף השני יש ${a}+${d}=${a+d} ספרים. ביחד: ${a}+${a+d}=${ans}.`}
+  else if(kind==='groups'){const b=rnd(2,5),a=rnd(3,L<2?5:8);sub='groups';const it=pick([['כדורי גלידה','כדורים','ילדים','אכל'],['עוגיות','עוגיות','ילדים','אכל'],['בלונים','בלונים','ילדים','קיבל']]);
     text=`כל ילד ${it[3]} ${b} ${it[0]}. ביחד היו ${a*b} ${it[1]}. כמה ילדים היו?`;ans=a;dis=[a*b-b,a+1,a-1,a*b+b];ex=`${b} כפול ${a} שווה ${a*b}, ולכן היו ${a} ילדים.`}
-  else if(L===4&&Math.random()<.5){const p=rnd(3,8),n=rnd(2,5),bill=50;sub='change';
+  else if(kind==='change'){const p=rnd(3,8),n=rnd(2,5),bill=50;sub='change';
     text=`כרטיס עולה ${p} שקלים. ${nm} ${f?'קנתה':'קנה'} ${n} כרטיסים ו${f?'שילמה':'שילם'} ב-50 שקלים. כמה עודף ${f?'קיבלה':'קיבל'}?`;ans=bill-p*n;dis=[p*n,bill-p,ans+10,ans-1];ex=`${n} כפול ${p} שווה ${p*n}. 50 פחות ${p*n} שווה ${ans}.`}
   else{const a=rnd(2,4),b=rnd(2,5),c=L>=5?rnd(3,5):rnd(2,3);sub='twomul';const it=pick([['מדפים','קופסאות','כפתורים','מדף','קופסה'],['שולחנות','צלחות','עוגיות','שולחן','צלחת']]);
     text=`בחדר יש ${a} ${it[0]}. על כל ${it[3]} יש ${b} ${it[1]}, ובכל ${it[4]} יש ${c} ${it[2]}. כמה ${it[2]} יש בסך הכול?`;ans=a*b*c;dis=[a+b+c,a*b,b*c,a*b+c];ex=`${a} כפול ${b} שווה ${a*b} ${it[1]}. ${a*b} כפול ${c} שווה ${ans} ${it[2]}.`}
