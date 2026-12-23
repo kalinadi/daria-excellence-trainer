@@ -94,6 +94,14 @@ tbody tr:hover{background:var(--wash)}
 .dh h3{margin:0;font-size:1.2rem}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mini .kpi .v{font-size:1.3rem}
+.mini.eng{margin-top:10px}.mini.eng .kpi .v .muted{font-size:.95rem;font-weight:400}
+.h3{font-size:1rem;margin:18px 0 8px}
+.wk{display:flex;gap:8px;align-items:flex-end;position:relative;height:126px}
+.wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:.78rem;color:var(--ink2);position:relative;z-index:1}
+.wk i{width:min(100%,34px);background:var(--s1);border-radius:4px 4px 0 0;min-height:1px}.wk span{height:17px;line-height:17px;color:var(--muted)}
+.wk em{position:absolute;inset-inline:0;border-top:1.5px dashed var(--axis);font-style:normal}.wk u{position:absolute;inset-inline-start:0;bottom:2px;font-size:.75rem;color:var(--muted);text-decoration:none}
+.rt tbody tr{cursor:default}
+@media (max-width:560px){.mini.eng{grid-template-columns:repeat(2,1fr)}}
 .cal{display:grid;grid-template-columns:repeat(15,1fr);gap:3px}
 .cal i{aspect-ratio:1;border-radius:3px;background:var(--grid);position:relative}
 .cal i.lg{outline:1.5px solid var(--s2);outline-offset:-1.5px}
@@ -116,7 +124,7 @@ tbody tr:hover{background:var(--wash)}
 <script src="firebase-config.js?v=2"></script>
 <script>
 /* ===== constants mirrored from the game (index.html) ===== */
-const SKILLS={analogy:['אנלוגיות מילים','A'],oddword:['מילה לא שייכת','A'],reading:['הבנת הנקרא','A'],logic:['חשיבה לוגית','A'],wordprob:['בעיות מילוליות','A'],symbols:['משוואות וסמלים','A'],facts:['חשבון מהיר','A'],series:['סדרות מספרים','AB'],shapeseries:['סדרות צורות','B'],matrix:['מטריצות','B'],shapeanalogy:['אנלוגיות צורות','B'],oddshape:['צורה יוצאת דופן','B'],mirror:['תמונת מראה','B']};
+const SKILLS={analogy:['אנלוגיות מילים','A'],oddword:['מילה לא שייכת','A'],reading:['הבנת הנקרא','A'],logic:['חשיבה לוגית','A'],wordprob:['בעיות מילוליות','A'],symbols:['משוואות וסמלים','A'],facts:['חשבון מהיר','A'],series:['סדרות מספרים','AB'],shapeseries:['סדרות צורות','B'],matrix:['מטריצות','B'],shapeanalogy:['אנלוגיות צורות','B'],oddshape:['צורה יוצאת דופן','B'],mirror:['תמונת מראה','B'],sentence:['השלמת משפטים','B'],numshape:['מספר חסר בצורה','B']};
 const WORLDS={space:'מסע בחלל',animals:'ספארי בטבע',magic:'ממלכת הקסם',ocean:'מתחת לים'};
 const KIND={station:'תחנה',gate:'שער',daily:'משימה יומית',bonus:'בונוס',exam:'מבחן',practice:'תרגול',review:'חזרה',mist:'מחברת טעויות'};
 const DEV={tablet:'טאבלט',phone:'טלפון',desktop:'מחשב'};
@@ -165,6 +173,7 @@ function toUser(id,doc){
     streak:streakAlive?(s.streak.count||0):0,bestStreak:s.streak?s.streak.count||0:0,
     lvl:lvlN?lvlSum/lvlN:null,skills:sk,sessions:(s.sessions||[]).slice(),
     mistOpen:(s.mist||[]).length,mistDone:s.mistDone||0,weakFacts,
+    log:(s.rooms&&s.rooms.log)||[],liveRoom:s.rooms&&s.rooms.live||null,ev:s.ev||[],
     testDate:st.testDate||'',minutes:st.minutes||0,focus:st.focus||'',collection:(s.collection||[]).length,
     tracked:!!doc.email};
 }
@@ -189,10 +198,11 @@ function demoDocs(){
       const qn=8+Math.floor(r()*18);let cc=0,sec=0;
       for(let j=0;j<qn;j++){const kk=Object.keys(SKILLS)[Math.floor(r()*13)];const ok=r()<ab-(kk==='matrix'||kk==='mirror'?.15:0)+Math.min(.15,skills[kk].n/300);const t=8+r()*40;
         const x=skills[kk];x.n++;x.t+=t;x.h=x.h.concat(ok?1:0).slice(-20);if(ok){x.c++;cc++;x.lvl=Math.min(5.9,x.lvl+.3)}else x.lvl=Math.max(1,x.lvl-.4);sec+=t+5}
-      days[k]={q:qn,c:cc,sec,missions:r()<.85?1:0};stars+=cc;sessions.push({d:k,kind:r()<.75?'daily':(r()<.5?'exam':'bonus'),q:qn,c:cc,sec:Math.round(sec),done:r()<.9})}
+      days[k]={q:qn,c:cc,sec,missions:r()<.85?1:0,op:1,fast:r()<.3?1:0,who:r()<.5?'k':'p'};stars+=cc;sessions.push({d:k,kind:r()<.75?'daily':(r()<.5?'exam':'bonus'),q:qn,c:cc,sec:Math.round(sec),done:r()<.9})}
     const keys=Object.keys(days).sort();let streak={last:'',count:0};keys.forEach(k=>{streak={last:k,count:streak.last===addDays(k,-1)?streak.count+1:1}});
     const s={profile:{name,gender:g,world:w,char:ch},settings:{testDate:r()<.6?addDays(TODAY,20+Math.floor(r()*90)):'',minutes:[10,15,20][i%3],focus:'both'},
       startDate:addDays(TODAY,-span),skills,stars,collection:new Array(Math.floor(stars/40)).fill(0),days,streak,sessions:sessions.slice(-80),mist:new Array(Math.floor(r()*15)).fill({}),mistDone:Math.floor(r()*30),
+      rooms:{live:null,log:keys.slice(-6).map((k,j)=>({d:k,id:['lemon','sneeze','itch'][j%3],sec:200+Math.floor(r()*200),first:2,n:3,hints:Math.floor(r()*3),tries:4,face:1+Math.floor(r()*3)}))},ev:keys.slice(-7).map((k,j)=>[parseKey(k)/1000,'rstart',['lemon','sneeze','itch'][j%3]]),
       facts:{'7+8':{n:6,c:4,t:50},'6×7':{n:5,c:5,t:20}},t:keys.length?parseKey(keys[keys.length-1])+36e6:Date.now()};
     const uid='demo'+i;const parent=['רונית','אבי','מיכל','דני','שרון','יעל','עמית','אורנה','רז','קרן','אלון','ליאת','עדי','נגה'][i];
     return {id:uid,data:{json:JSON.stringify(s),t:s.t,email:`${['ronit','avi','michal','dani','sharon','yael','amit','orna','raz','keren','alon','liat','adi','noga'][i]}@example.com`,gname:parent+' (דמו)',
@@ -228,6 +238,7 @@ function shell(){
     <div class="card"><h2>מצב המשתמשים</h2><div class="cap">לפי הפעילות האחרונה</div><div id="ch-status"></div>
       <h2 style="margin-top:18px">מכשירים</h2><div class="cap">המכשיר האחרון שממנו נכנסו</div><div id="ch-dev"></div></div>
   </div>
+  <div class="card" id="eng"></div>
   <div class="grid2b">
     <div class="card"><h2>רמה ממוצעת לפי נושא</h2><div class="cap">רמה 1–5, ממוצע בין המשתמשים שענו בנושא · משמאל: אחוז הצלחה</div><div id="ch-lvl"></div></div>
     <div class="card"><h2>היכן מתקשים</h2><div class="cap">אחוז הצלחה ב-20 התשובות האחרונות בכל נושא, מהנמוך לגבוה</div><div id="ch-hard"></div></div>
@@ -257,7 +268,7 @@ function draw(){
   $('#stamp').textContent=`${USERS.length} משתמשים · עודכן ${new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`;
   const un=USERS.filter(u=>!u.tracked).length;
   $('#untracked').innerHTML=un&&!DEMO?`<div class="banner">ל-${un} משתמשים עוד אין מייל ונתוני כניסות, כי הם לא נכנסו מאז שנוספה המדידה. ההתקדמות שלהם מוצגת במלואה, והפרטים יתמלאו בכניסה הבאה שלהם.</div>`:'';
-  drawKpis();drawActivity();drawStatus();drawSkills();drawTable();
+  drawKpis();drawActivity();drawEng();drawStatus();drawSkills();drawTable();
 }
 
 function drawKpis(){
@@ -326,6 +337,35 @@ function barChart(el,keys,vals,unit){
 function hbars(el,rows,max,fmtN,color){
   if(!rows.length){el.innerHTML='<div class="muted">אין עדיין נתונים</div>';return}
   el.innerHTML=`<div class="hb">${rows.map(r=>`<span class="k">${r.label}</span><span class="t" title="${esc(r.title||'')}"><i style="width:${Math.max(r.v?2:0,r.v/max*100)}%;background:${r.color||color||'var(--s1)'}"></i></span><span class="n">${fmtN(r)}</span>`).join('')}</div>`;
+}
+/* ===== engagement: does the game hold her? ===== */
+const ROOMN={lemon:'שלושה דליי לימונדה',sneeze:'העיטוש של האש',itch:'הגירוד הנורא'},FACE={3:'😄',2:'🙂',1:'🥱'};
+function median(a){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
+function engOf(us){
+  const wk=Array.from({length:8},(_,i)=>{const to=addDays(TODAY,-(7-i)*7),from=addDays(to,-6);let n=0;us.forEach(u=>u.actDays.forEach(k=>{if(k>=from&&k<=to)n++}));return {from,to,v:us.length?n/us.length:0}});
+  const keys=new Set(rangeKeys());let q=0,c=0,fast=0,hint=0,op=0,play=0,k=0,p=0,tracked=0;
+  us.forEach(u=>{for(const d in u.days){if(!keys.has(d))continue;const x=u.days[d];q+=x.q||0;c+=x.c||0;if(x.op!==undefined){tracked+=x.q||0;fast+=x.fast||0;hint+=x.hint||0;op++;if(x.q)play++}if(x.who==='k')k++;if(x.who==='p')p++}});
+  const ses=us.flatMap(u=>u.sessions).filter(s=>keys.has(s.d)),drop={};ses.filter(s=>!s.done).forEach(s=>{const a=s.at||'';drop[a]=(drop[a]||0)+1});
+  const rooms={};Object.keys(ROOMN).forEach(id=>rooms[id]={start:0,done:0,sec:[],first:0,n:0,hints:0,face:[]});
+  const cut=Date.now()/1000-(RANGE||3650)*86400;
+  us.forEach(u=>{u.ev.forEach(e=>{if(e[1]==='rstart'&&e[0]>=cut&&rooms[e[2]])rooms[e[2]].start++});u.log.forEach(r=>{const x=rooms[r.id];if(!x||!keys.has(r.d))return;x.done++;x.sec.push(r.sec);x.first+=r.first;x.n+=r.n;x.hints+=r.hints;if(r.face)x.face.push(r.face)})});
+  return {wk,q,c,fast,hint,op,play,k,p,tracked,ses,drop,rooms};
+}
+function drawEng(){
+  const E=engOf(USERS),now=E.wk[7].v,na='<span class="muted">אין נתונים</span>',one=USERS.length===1;
+  const T=[
+    ['ימי משחק השבוע',now.toFixed(one?0:1),`יעד: 3 · בשבוע שעבר ${E.wk[6].v.toFixed(one?0:1)}`],
+    ['משחק ביוזמת הילד/ה',E.k+E.p?pct(E.k,E.k+E.p)+'%':na,E.k+E.p?`${E.k} מתוך ${E.k+E.p} ימים שסומנו · יעד: 50%`:'מסמנים באזור ההורים במשחק'],
+    ['הצלחה בניסיון ראשון',E.q?pct(E.c,E.q)+'%':na,'יעד: 75%–85%'],
+    ['תשובות מהירות מדי',E.tracked?pct(E.fast,E.tracked)+'%':na,'סימן לניחוש או לשעמום · יעד: עד 5%'],
+    ['נכנסו ולא שיחקו',E.op?`${E.op-E.play} מתוך ${E.op}`:na,'ימים עם כניסה בלי אף תשובה'],
+    ['סבבים שננטשו',E.ses.length?`${E.ses.filter(s=>!s.done).length} מתוך ${E.ses.length}`:na,Object.entries(E.drop).filter(([k])=>k).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,n])=>`${(SKILLS[k]||[k])[0]} (${n})`).join(', ')||'במפה הישנה']];
+  const mx=Math.max(4,...E.wk.map(w=>w.v));
+  $('#eng').innerHTML=`<h2>האם המשחק מחזיק?</h2><div class="cap">מדדי מעורבות לפי הטווח שנבחר. מדידת הכניסות, המהירות והחדרים מתחילה בגרסה 3.</div>
+    <div class="mini eng">${T.map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('')}</div>
+    <h3 class="h3">ימי משחק בשבוע, 8 שבועות אחרונים</h3>
+    <div class="wk">${E.wk.map(w=>`<div title="${shortDate(w.from)}–${shortDate(w.to)}"><b>${w.v?w.v.toFixed(one?0:1):'0'}</b><i style="height:${Math.round(w.v/mx*84)}px"></i><span>${shortDate(w.to)}</span></div>`).join('')}<em style="bottom:${Math.round(3/mx*84)+20}px"><u>יעד 3</u></em></div>
+    <h3 class="h3">חדרים</h3><div class="tablewrap"><table class="rt"><thead><tr><th>חדר</th><th>התחלות</th><th>סיומים</th><th>זמן חציוני</th><th>ניסיון ראשון</th><th>רמזים לחדר</th><th>איך היה</th></tr></thead><tbody>${Object.entries(E.rooms).map(([id,x])=>`<tr><td>${ROOMN[id]}</td><td class="num">${x.start}</td><td class="num">${x.done}</td><td class="num">${x.sec.length?(median(x.sec)/60).toFixed(1)+' דק׳':'—'}</td><td class="num">${x.n?pct(x.first,x.n)+'%':'—'}</td><td class="num">${x.done?(x.hints/x.done).toFixed(1):'—'}</td><td>${x.face.slice(-6).map(f=>FACE[f]).join(' ')||'—'}</td></tr>`).join('')}</tbody></table></div>${USERS.filter(u=>u.liveRoom).slice(0,5).map(u=>{const L=u.liveRoom,id=Object.keys(ROOMN)[L.i];return `<p class="cap">${esc(u.child)} באמצע חדר: ${ROOMN[id]||''}, ${L.solved.filter(Boolean).length} מתוך ${L.solved.length} מפתחות. חידה שנוסתה ולא נפתרה: ${L.qs.filter((q,i)=>!L.solved[i]&&L.tries[i]).map(q=>(SKILLS[q.skill]||[q.skill])[0]).join(', ')||'אין'}.</p>`}).join('')}`;
 }
 function drawStatus(){
   const groups={active:{l:'פעיל (עד יומיים)',c:'var(--good)',n:0},risk:{l:'נחלש (3–7 ימים)',c:'var(--warn)',n:0},dormant:{l:'לא פעיל (מעל שבוע)',c:'var(--crit)',n:0},new:{l:'טרם שיחק',c:'var(--muted)',n:0}};
